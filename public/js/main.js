@@ -29,6 +29,38 @@
     if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); toggle.focus(); }
   });
 
+  // Hero background video
+  var hero = document.querySelector('.hero');
+  var video = hero && hero.querySelector('.hero-video');
+  if (video) {
+    var videoToggle = hero.querySelector('.hero-video-toggle');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    var setPaused = function (paused) {
+      videoToggle.classList.toggle('paused', paused);
+      videoToggle.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+    };
+
+    var showVideo = function () {
+      hero.classList.add('has-video');
+      videoToggle.hidden = false;
+      if (reduceMotion.matches) { video.pause(); setPaused(true); }
+    };
+
+    if (video.readyState >= 2) showVideo();
+    else video.addEventListener('loadeddata', showVideo, { once: true });
+
+    // If no source can be played, keep the waveform fallback.
+    var sources = video.querySelectorAll('source');
+    var last = sources[sources.length - 1];
+    if (last) last.addEventListener('error', function () { video.remove(); });
+
+    videoToggle.addEventListener('click', function () {
+      if (video.paused) { video.play(); setPaused(false); }
+      else { video.pause(); setPaused(true); }
+    });
+  }
+
   // Contact form
   var form = document.getElementById('contact-form');
   if (!form) return;
