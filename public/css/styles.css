@@ -559,7 +559,8 @@ p { margin: 0; }
 .footer-bottom a { text-decoration: underline; }
 
 @media (max-width: 600px) {
-  .hero-inner { padding-top: clamp(28px, 6vh, 64px); padding-bottom: 28px; gap: 32px; }
+  /* 76px top keeps the first line of text clear of the video pause button (top: 16px, 44px tall). */
+  .hero-inner { padding-top: 76px; padding-bottom: 28px; gap: 32px; }
   .section { padding-top: 64px; padding-bottom: 64px; }
   .contact-form, .card { padding: 24px; }
   .hero-actions .btn { width: 100%; }
