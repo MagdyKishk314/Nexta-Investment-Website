@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="/css/styles.css?v={{v}}">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -24,7 +24,7 @@
       {"@type": "Question", "name": "How do you make sure leads are qualified?", "acceptedAnswer": {"@type": "Answer", "text": "Every lead is qualified twice. After the call, it is reviewed by AI and then by a human lead disposition specialist. Only leads that pass both checks reach you."}},
       {"@type": "Question", "name": "How much do your cold calling services cost?", "acceptedAnswer": {"@type": "Answer", "text": "We offer two pricing models: pay per lead, where you pay for each qualified lead, and pay per hour, where you pay for agent calling time. Tell us about your campaign and we will help you choose."}},
       {"@type": "Question", "name": "Which dialers do you use?", "acceptedAnswer": {"@type": "Answer", "text": "We run our campaigns on ReadyMode and CallTools, two professional cold calling dialers."}},
-      {"@type": "Question", "name": "Which industries do you generate leads for?", "acceptedAnswer": {"@type": "Answer", "text": "We take campaigns for real estate, solar, surveys and other industries."}},
+      {"@type": "Question", "name": "Which industries do you generate leads for?", "acceptedAnswer": {"@type": "Answer", "text": "Real estate (seller, listing, closing, dispositioning and acreage leads), contractors (solar and roofing appointment setting), B2B, B2C and phone surveys."}},
       {"@type": "Question", "name": "How do you handle Do Not Call requests?", "acceptedAnswer": {"@type": "Answer", "text": "Call lists are scrubbed against Do Not Call records, and opt-outs are handled through our dialer."}},
       {"@type": "Question", "name": "How will I receive my leads?", "acceptedAnswer": {"@type": "Answer", "text": "We connect directly into your CRM, so qualified leads arrive where your team already works. If you prefer, we can deliver them in a shared sheet instead."}}
     ]
@@ -34,26 +34,7 @@
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site-header">
-  <div class="container header-inner">
-    <a href="/" class="brand" aria-label="Nexta Investment home">
-      <img src="/assets/logo-mark.svg" alt="" width="52" height="52">
-      <span class="brand-text"><span class="brand-name">Nexta</span><span class="brand-sub">INVESTMENT</span></span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <nav id="site-nav" class="site-nav" aria-label="Main">
-      <ul>
-        <li><a href="/" aria-current="page">Home</a></li>
-        <li><a href="/#services">Services</a></li>
-        <li><a href="/team">Team</a></li>
-        <li><a href="/#contact" class="btn btn-dark">Talk to us</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
+<!-- @header -->
 
 <main id="main">
   <section class="hero">
@@ -110,7 +91,7 @@
       <article class="card"><h3>Sales appointment setting</h3><p>We book interested, qualified prospects straight into your sales team's calendar, ready for the conversation.</p></article>
       <article class="card"><h3>Deal closing</h3><p>Our closers follow up with qualified leads and take them through the sales conversation to a closed deal on your behalf.</p></article>
     </div>
-    <p>Cold calling campaigns for real estate lead generation, solar appointment setting, phone surveys and other industries.</p>
+    <p class="industries-line">Campaigns for <a href="/services/real-estate-seller-leads">real estate</a>, <a href="/services/solar-appointment-setting">solar</a> and <a href="/services/roofing-appointment-setting">roofing</a> contractors, <a href="/services/b2b-lead-generation">B2B</a>, <a href="/services/b2c-lead-generation">B2C</a> and <a href="/services/phone-surveys">phone surveys</a>.</p>
   </section>
 
   <section id="agents" class="agents" aria-labelledby="agents-title">
@@ -237,7 +218,7 @@
       <details class="faq-item"><summary>How do you make sure leads are qualified?</summary><p>Every lead is qualified twice. After the call, it is reviewed by AI and then by a human lead disposition specialist. Only leads that pass both checks reach you.</p></details>
       <details class="faq-item"><summary>How much do your cold calling services cost?</summary><p>We offer two pricing models: pay per lead, where you pay for each qualified lead, and pay per hour, where you pay for agent calling time. Tell us about your campaign and we will help you choose.</p></details>
       <details class="faq-item"><summary>Which dialers do you use?</summary><p>We run our campaigns on ReadyMode and CallTools, two professional cold calling dialers.</p></details>
-      <details class="faq-item"><summary>Which industries do you generate leads for?</summary><p>We take campaigns for real estate, solar, surveys and other industries.</p></details>
+      <details class="faq-item"><summary>Which industries do you generate leads for?</summary><p>Real estate (seller, listing, closing, dispositioning and acreage leads), contractors (solar and roofing appointment setting), B2B, B2C and phone surveys.</p></details>
       <details class="faq-item"><summary>How do you handle Do Not Call requests?</summary><p>Call lists are scrubbed against Do Not Call records, and opt-outs are handled through our dialer.</p></details>
       <details class="faq-item"><summary>How will I receive my leads?</summary><p>We connect directly into your CRM, so qualified leads arrive where your team already works. If you prefer, we can deliver them in a shared sheet instead.</p></details>
       </div>
@@ -266,7 +247,9 @@
           <select name="industry">
             <option value="">Choose one</option>
             <option>Real estate</option>
-            <option>Solar</option>
+            <option>Contractors</option>
+            <option>B2B</option>
+            <option>B2C</option>
             <option>Surveys</option>
             <option>Other</option>
           </select>
@@ -292,39 +275,8 @@
   </section>
 </main>
 
-<footer class="site-footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <div class="footer-name">Nexta</div>
-      <p>Growth, one call at a time.</p>
-      <p>Cold calling and lead generation services for the US market.</p>
-      <p class="footer-contact"><a href="mailto:sales@nextainvestment.com">sales@nextainvestment.com</a><br><a href="tel:+201008162680">+20 100 816 2680</a></p>
-    </div>
-    <nav class="footer-col" aria-label="Explore">
-      <h2 class="footer-heading">Explore</h2>
-      <ul>
-        <li><a href="/#services">Services</a></li>
-        <li><a href="/#agents">Our agents</a></li>
-        <li><a href="/#qualification">Lead qualification</a></li>
-        <li><a href="/#pricing">Pricing</a></li>
-      </ul>
-    </nav>
-    <nav class="footer-col" aria-label="Company">
-      <h2 class="footer-heading">Company</h2>
-      <ul>
-        <li><a href="/team">Our team</a></li>
-        <li><a href="/#process">How it works</a></li>
-        <li><a href="/#faq">FAQ</a></li>
-        <li><a href="/#contact">Contact us</a></li>
-      </ul>
-    </nav>
-  </div>
-  <div class="container footer-bottom">
-    <span>© <span id="year">2026</span> Nexta Investment</span>
-    <!-- TODO: link privacy policy --><a href="#">Privacy policy</a>
-  </div>
-</footer>
+<!-- @footer -->
 
-<script src="js/main.js?v=10"></script>
+<script src="/js/main.js?v={{v}}"></script>
 </body>
 </html>

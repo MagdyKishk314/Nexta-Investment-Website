@@ -25,8 +25,12 @@ Copy `.env.example` to `.env`. Everything is optional:
 
 ## Structure
 
-- `server.js`: Express server with security headers, static files, the `/api/contact` endpoint, `/healthz` and a 404 page.
-- `public/`: the site itself (HTML, CSS, JS and the logo).
+- `server.js`: Express server with security headers, page routes (`/`, `/team`, `/services/:slug`), static files, the `/api/contact` endpoint, `/healthz` and a 404 page.
+- `lib/services.js`: the service catalogue (categories and services, with each service page's text). Add or edit a service here: the Services menu, the footer and the page at `/services/<slug>` all update from it.
+- `lib/layout.js`: the shared header (including the Services menu) and footer.
+- `lib/service-page.js`: the template for service pages.
+- `views/`: the homepage, team page and 404 page. `<!-- @header -->` and `<!-- @footer -->` are filled in from `lib/layout.js`.
+- `public/`: CSS, JS, images and the hero video.
 - `data/contact-submissions.jsonl`: every contact form message, one JSON object per line. It is created on the first message and ignored by git.
 
 ## Contact form

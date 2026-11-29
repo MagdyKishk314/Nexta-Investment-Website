@@ -1,15 +1,22 @@
 import express from 'express';
 import helmet from 'helmet';
 import nodemailer from 'nodemailer';
-import { appendFile, mkdir } from 'node:fs/promises';
+import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { header, footer } from './lib/layout.js';
+import { servicesBySlug } from './lib/services.js';
+import { servicePage } from './lib/service-page.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
 const DATA_DIR = path.join(__dirname, 'data');
+const VIEWS_DIR = path.join(__dirname, 'views');
 const SUBMISSIONS_FILE = path.join(DATA_DIR, 'contact-submissions.jsonl');
-const INDUSTRIES = new Set(['', 'Real estate', 'Solar', 'Surveys', 'Other']);
+const INDUSTRIES = new Set(['', 'Real estate', 'Contractors', 'B2B', 'B2C', 'Surveys', 'Other']);
+// Changes on every restart, so browsers fetch fresh CSS/JS after a deploy.
+const ASSET_VERSION = Date.now().toString(36);
 const PRICING = new Set(['', 'Pay per lead', 'Pay per hour']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -136,10 +143,46 @@ app.post(
   }
 );
 
+// ---- Pages -----------------------------------------------------------------
+// views/*.html hold each page's own content; <!-- @header --> and <!-- @footer -->
+// are filled from lib/layout.js, and {{v}} with the asset version.
+const pageCache = new Map();
+async function renderView(file, currentPath) {
+  const key = `${file}|${currentPath}`;
+  if (IS_PROD && pageCache.has(key)) return pageCache.get(key);
+  const src = await readFile(path.join(VIEWS_DIR, file), 'utf8');
+  const html = src
+    .replace('<!-- @header -->', () => header(currentPath))
+    .replace('<!-- @footer -->', () => footer())
+    .replaceAll('{{v}}', ASSET_VERSION);
+  if (IS_PROD) pageCache.set(key, html);
+  return html;
+}
+const sendHtml = (res, html, status = 200) =>
+  res.status(status).set('Cache-Control', 'no-cache').type('html').send(html);
+
+app.get('/', async (_req, res, next) => {
+  try { sendHtml(res, await renderView('index.html', '/')); } catch (err) { next(err); }
+});
+app.get('/team', async (_req, res, next) => {
+  try { sendHtml(res, await renderView('team.html', '/team')); } catch (err) { next(err); }
+});
+app.get('/services/:slug', (req, res, next) => {
+  const service = servicesBySlug.get(req.params.slug);
+  if (!service) return next();
+  const key = `service|${service.slug}`;
+  let html = IS_PROD && pageCache.get(key);
+  if (!html) {
+    html = servicePage(service, { assetVersion: ASSET_VERSION });
+    if (IS_PROD) pageCache.set(key, html);
+  }
+  sendHtml(res, html);
+});
+
 app.use(
   express.static(path.join(__dirname, 'public'), {
-    extensions: ['html'],
-    maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0,
+    index: false,
+    maxAge: IS_PROD ? '7d' : 0,
     setHeaders(res, filePath) {
       // Pages, styles and scripts change often and aren't fingerprinted: always revalidate (cheap 304 via ETag).
       if (/\.(html|css|js)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
@@ -147,7 +190,9 @@ app.use(
   })
 );
 
-app.use((_req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
+app.use(async (req, res, next) => {
+  try { sendHtml(res, await renderView('404.html', req.path), 404); } catch (err) { next(err); }
+});
 
 app.use((err, _req, res, _next) => {
   console.error(err);

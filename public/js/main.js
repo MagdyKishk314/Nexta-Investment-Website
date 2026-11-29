@@ -33,8 +33,68 @@
   nav.addEventListener('click', function (e) {
     if (e.target.closest('a')) setNav(false);
   });
+  // Services mega menu: categories on the left, their services on the right.
+  var mega = nav.querySelector('.has-mega');
+  var megaToggle = mega && mega.querySelector('.mega-toggle');
+  var desktop = window.matchMedia('(min-width: 901px)');
+  var hoverCapable = window.matchMedia('(hover: hover)');
+
+  function setMega(open) {
+    if (!mega) return;
+    mega.classList.toggle('open', open);
+    megaToggle.setAttribute('aria-expanded', String(open));
+  }
+  function activateGroup(group) {
+    mega.querySelectorAll('.mega-group').forEach(function (g) {
+      var on = g === group;
+      g.classList.toggle('is-active', on);
+      g.querySelector('.mega-cat').setAttribute('aria-expanded', String(on));
+    });
+  }
+
+  if (megaToggle) {
+    megaToggle.addEventListener('click', function () {
+      setMega(megaToggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    mega.querySelectorAll('.mega-group').forEach(function (group) {
+      var cat = group.querySelector('.mega-cat');
+      // Desktop: pointing at or focusing a category shows its services.
+      cat.addEventListener('mouseenter', function () { if (desktop.matches) activateGroup(group); });
+      cat.addEventListener('focus', function () { if (desktop.matches) activateGroup(group); });
+      // Click/tap: desktop switches category; phones expand/collapse it in place.
+      cat.addEventListener('click', function () {
+        if (desktop.matches) { activateGroup(group); return; }
+        var open = !group.classList.contains('is-open');
+        group.classList.toggle('is-open', open);
+        cat.setAttribute('aria-expanded', String(open));
+      });
+    });
+
+    // Desktop hover opens/closes the whole menu (with a short grace period).
+    var closeTimer;
+    mega.addEventListener('mouseenter', function () {
+      if (!desktop.matches || !hoverCapable.matches) return;
+      clearTimeout(closeTimer);
+      setMega(true);
+    });
+    mega.addEventListener('mouseleave', function () {
+      if (!desktop.matches || !hoverCapable.matches) return;
+      closeTimer = setTimeout(function () { setMega(false); }, 180);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!mega.contains(e.target)) setMega(false);
+    });
+    mega.addEventListener('focusout', function (e) {
+      if (desktop.matches && !mega.contains(e.relatedTarget)) setMega(false);
+    });
+  }
+
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); toggle.focus(); }
+    if (e.key !== 'Escape') return;
+    if (mega && mega.classList.contains('open')) { setMega(false); megaToggle.focus(); return; }
+    if (nav.classList.contains('open')) { setNav(false); toggle.focus(); }
   });
 
   // Hero background video
@@ -79,6 +139,12 @@
       if (form.elements.pricing) form.elements.pricing.value = btn.getAttribute('data-pricing');
     });
   });
+  // Service pages link here as /?pricing=Pay%20per%20hour#contact
+  var wanted = new URLSearchParams(window.location.search).get('pricing');
+  if (wanted && form.elements.pricing) {
+    var match = Array.prototype.some.call(form.elements.pricing.options, function (o) { return o.value === wanted || o.text === wanted; });
+    if (match) form.elements.pricing.value = wanted;
+  }
   var status = form.querySelector('.form-status');
   var button = form.querySelector('button[type="submit"]');
 
