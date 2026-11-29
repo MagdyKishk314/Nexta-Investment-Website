@@ -33,30 +33,8 @@
   nav.addEventListener('click', function (e) {
     if (e.target.closest('a')) setNav(false);
   });
-  // Services dropdown (click/tap; desktop also opens on hover via CSS)
-  var dropdown = nav.querySelector('.has-dropdown');
-  var dropdownBtn = dropdown && dropdown.querySelector('.dropdown-toggle');
-  function setDropdown(open) {
-    if (!dropdown) return;
-    dropdown.classList.toggle('open', open);
-    dropdownBtn.setAttribute('aria-expanded', String(open));
-  }
-  if (dropdownBtn) {
-    dropdownBtn.addEventListener('click', function () {
-      setDropdown(dropdownBtn.getAttribute('aria-expanded') !== 'true');
-    });
-    document.addEventListener('click', function (e) {
-      if (!dropdown.contains(e.target)) setDropdown(false);
-    });
-    dropdown.addEventListener('focusout', function (e) {
-      if (!dropdown.contains(e.relatedTarget)) setDropdown(false);
-    });
-  }
-
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    if (dropdown && dropdown.classList.contains('open')) { setDropdown(false); dropdownBtn.focus(); return; }
-    if (nav.classList.contains('open')) { setNav(false); toggle.focus(); }
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); toggle.focus(); }
   });
 
   // Hero background video
@@ -94,6 +72,13 @@
   // Contact form
   var form = document.getElementById('contact-form');
   if (!form) return;
+
+  // Pricing buttons preselect the matching option in the form
+  document.querySelectorAll('[data-pricing]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (form.elements.pricing) form.elements.pricing.value = btn.getAttribute('data-pricing');
+    });
+  });
   var status = form.querySelector('.form-status');
   var button = form.querySelector('button[type="submit"]');
 

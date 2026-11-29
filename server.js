@@ -10,6 +10,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 const SUBMISSIONS_FILE = path.join(DATA_DIR, 'contact-submissions.jsonl');
 const INDUSTRIES = new Set(['', 'Real estate', 'Solar', 'Surveys', 'Other']);
+const PRICING = new Set(['', 'Pay per lead', 'Pay per hour']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const app = express();
@@ -89,6 +90,7 @@ app.post(
       company: clean(body.company, 200),
       email: clean(body.email, 254),
       industry: clean(body.industry, 50),
+      pricing: clean(body.pricing, 50),
       message: clean(body.message, 5000),
     };
 
@@ -97,6 +99,7 @@ app.post(
     if (!EMAIL_RE.test(entry.email)) errors.email = 'Please enter a valid email address.';
     if (!entry.message) errors.message = 'Please tell us what you need.';
     if (!INDUSTRIES.has(entry.industry)) errors.industry = 'Please choose an industry from the list.';
+    if (!PRICING.has(entry.pricing)) errors.pricing = 'Please choose a pricing option from the list.';
     if (Object.keys(errors).length) return res.status(400).json({ ok: false, errors });
 
     const record = { ...entry, receivedAt: new Date().toISOString(), ip: req.ip };
@@ -121,6 +124,7 @@ app.post(
             `Company: ${entry.company || '-'}`,
             `Email: ${entry.email}`,
             `Industry: ${entry.industry || '-'}`,
+            `Preferred pricing: ${entry.pricing || 'Not sure yet'}`,
             '',
             entry.message,
           ].join('\n'),
