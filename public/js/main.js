@@ -7,6 +7,14 @@
 
   // Header border on scroll
   var header = document.querySelector('.site-header');
+
+  // Expose the real navbar height so CSS can size the hero to (screen height - navbar).
+  function setHeaderHeight() {
+    document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  }
+  setHeaderHeight();
+  if ('ResizeObserver' in window) new ResizeObserver(setHeaderHeight).observe(header);
+  else window.addEventListener('resize', setHeaderHeight);
   function onScroll() { header.classList.toggle('scrolled', window.scrollY > 8); }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -25,8 +33,30 @@
   nav.addEventListener('click', function (e) {
     if (e.target.closest('a')) setNav(false);
   });
+  // Services dropdown (click/tap; desktop also opens on hover via CSS)
+  var dropdown = nav.querySelector('.has-dropdown');
+  var dropdownBtn = dropdown && dropdown.querySelector('.dropdown-toggle');
+  function setDropdown(open) {
+    if (!dropdown) return;
+    dropdown.classList.toggle('open', open);
+    dropdownBtn.setAttribute('aria-expanded', String(open));
+  }
+  if (dropdownBtn) {
+    dropdownBtn.addEventListener('click', function () {
+      setDropdown(dropdownBtn.getAttribute('aria-expanded') !== 'true');
+    });
+    document.addEventListener('click', function (e) {
+      if (!dropdown.contains(e.target)) setDropdown(false);
+    });
+    dropdown.addEventListener('focusout', function (e) {
+      if (!dropdown.contains(e.relatedTarget)) setDropdown(false);
+    });
+  }
+
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); toggle.focus(); }
+    if (e.key !== 'Escape') return;
+    if (dropdown && dropdown.classList.contains('open')) { setDropdown(false); dropdownBtn.focus(); return; }
+    if (nav.classList.contains('open')) { setNav(false); toggle.focus(); }
   });
 
   // Hero background video

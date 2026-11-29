@@ -137,7 +137,8 @@ app.use(
     extensions: ['html'],
     maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0,
     setHeaders(res, filePath) {
-      if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+      // Pages, styles and scripts change often and aren't fingerprinted: always revalidate (cheap 304 via ETag).
+      if (/\.(html|css|js)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
     },
   })
 );
