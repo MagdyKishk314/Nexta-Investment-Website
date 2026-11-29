@@ -208,6 +208,17 @@
     </div>
   </section>
 
+  <section id="blog-strip" class="container section blog-strip" aria-labelledby="blog-strip-title" hidden>
+    <div class="blog-strip-head">
+      <div class="section-head">
+        <p class="section-kicker">Blog</p>
+        <h2 id="blog-strip-title">From the blog</h2>
+      </div>
+      <a href="/blog" class="btn btn-ghost">All posts</a>
+    </div>
+    <ul class="post-grid"></ul>
+  </section>
+
   <section class="container section faq-contact" aria-label="Questions and contact">
     <div id="faq" class="faq-col">
       <p class="section-kicker">FAQ</p>
@@ -224,7 +235,7 @@
       </div>
     </div>
 
-    <div id="contact" class="contact-panel">
+    <div id="contact" class="contact-panel" data-track-section>
       <h2>Ask about a cold calling campaign</h2>
       <p>Tell us who you want to reach and what makes a good lead. We will get back to you about your campaign.</p>
       <ul class="contact-details">
@@ -278,5 +289,6 @@
 <!-- @footer -->
 
 <script src="/js/main.js?v={{v}}"></script>
+<script src="/js/track.js?v={{v}}" defer></script>
 </body>
 </html>

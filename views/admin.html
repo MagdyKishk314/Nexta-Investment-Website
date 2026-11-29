@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Nexta Investment</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F2933">
+<link rel="icon" href="/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/css/styles.css?v={{v}}">
+<link rel="stylesheet" href="/css/admin.css?v={{v}}">
+</head>
+<body class="admin">
+
+<!-- Login -->
+<main class="login on-navy" id="login" hidden>
+  <form class="login-card on-light" id="login-form">
+    <span class="brand"><img src="/assets/logo-mark.svg" alt="" width="34" height="34"><span>Nexta</span></span>
+    <h1>Admin</h1>
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p class="msg" id="login-msg" role="alert"></p>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</main>
+
+<!-- Panel -->
+<div class="shell" id="shell" hidden>
+  <aside class="side on-navy">
+    <a class="brand" href="/" aria-label="Nexta Investment website"><img src="/assets/logo-mark.svg" alt="" width="34" height="34"><span>Nexta</span></a>
+    <nav aria-label="Admin">
+      <ul>
+        <li><a href="#/analytics" data-nav="analytics">Analytics</a></li>
+        <li><a href="#/leads" data-nav="leads">Leads</a></li>
+        <li><a href="#/posts" data-nav="posts">Blog</a></li>
+      </ul>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">View site <span aria-hidden="true">&nearr;</span></a>
+      <button type="button" id="logout">Log out</button>
+    </div>
+  </aside>
+
+  <main class="content on-light" id="main" tabindex="-1">
+
+    <!-- Analytics -->
+    <section id="view-analytics" hidden aria-labelledby="h-analytics">
+      <div class="bar">
+        <div>
+          <h1 id="h-analytics">Analytics</h1>
+          <p class="live" id="a-live" role="status"></p>
+        </div>
+        <div class="bar-tools">
+          <a class="btn btn-quiet btn-small" id="a-clarity" href="#" target="_blank" rel="noopener" hidden>Heatmaps &amp; recordings <span aria-hidden="true">&nearr;</span></a>
+          <div class="seg" role="radiogroup" aria-label="Date range" id="a-range">
+            <button type="button" role="radio" data-range="today" aria-checked="false">Today</button>
+            <button type="button" role="radio" data-range="7d" aria-checked="false">7 days</button>
+            <button type="button" role="radio" data-range="30d" aria-checked="true">30 days</button>
+            <button type="button" role="radio" data-range="90d" aria-checked="false">90 days</button>
+            <button type="button" role="radio" data-range="12m" aria-checked="false">12 months</button>
+          </div>
+        </div>
+      </div>
+      <details class="filter-box" id="a-filter-box" hidden>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters <span class="fb-count" id="a-filter-count"></span></summary>
+        <form class="filters" id="a-filters" aria-label="Filter visits"></form>
+      </details>
+      <div class="chips" id="a-chips" hidden></div>
+      <p class="notice" id="a-setup"></p>
+      <p class="msg" id="a-msg" role="status"></p>
+
+      <div id="a-body" hidden>
+        <ul class="kpis" id="a-kpis"></ul>
+
+        <section class="card" aria-labelledby="h-trend">
+          <div class="card-head">
+            <h2 id="h-trend">Over time</h2>
+            <div class="seg seg-small" role="radiogroup" aria-label="Metric" id="a-metric">
+              <button type="button" role="radio" data-metric="visitors" aria-checked="true">Visitors</button>
+              <button type="button" role="radio" data-metric="pageviews" aria-checked="false">Page views</button>
+              <button type="button" role="radio" data-metric="leads" aria-checked="false">Leads</button>
+            </div>
+          </div>
+          <div class="chart" id="a-chart"></div>
+          <details class="table-toggle"><summary>Show as table</summary><div id="a-chart-table"></div></details>
+        </section>
+
+        <div class="cards">
+          <section class="card" aria-labelledby="h-funnel"><h2 id="h-funnel">Contact funnel</h2><p class="card-sub">Visits that reached each step.</p><div id="a-funnel"></div></section>
+          <section class="card" aria-labelledby="h-sources"><h2 id="h-sources">Where visitors come from</h2><div id="a-sources"></div></section>
+          <section class="card card-wide" aria-labelledby="h-pages"><h2 id="h-pages">Pages</h2><div id="a-pages"></div></section>
+          <section class="card" aria-labelledby="h-entries"><h2 id="h-entries">First page of the visit</h2><div id="a-entries"></div></section>
+          <section class="card" aria-labelledby="h-exits"><h2 id="h-exits">Last page before leaving</h2><div id="a-exits"></div></section>
+          <section class="card" aria-labelledby="h-flows"><h2 id="h-flows">How people move between pages</h2><div id="a-flows"></div></section>
+          <section class="card" aria-labelledby="h-clicks"><h2 id="h-clicks">What people click</h2><div id="a-clicks"></div></section>
+          <section class="card" aria-labelledby="h-countries"><h2 id="h-countries">Countries</h2><div id="a-countries"></div></section>
+          <section class="card" aria-labelledby="h-devices"><h2 id="h-devices">Devices and browsers</h2><div id="a-devices"></div></section>
+          <section class="card card-wide" aria-labelledby="h-recent"><h2 id="h-recent">Recent visits</h2><p class="card-sub">Each visit's path through the site, newest first.</p><div id="a-recent"></div></section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leads -->
+    <section id="view-leads" hidden aria-labelledby="h-leads">
+      <div class="bar">
+        <div>
+          <h1 id="h-leads">Leads</h1>
+          <p class="live" id="leads-count" role="status"></p>
+        </div>
+        <button class="btn btn-quiet btn-small" type="button" id="leads-csv" hidden>Download CSV</button>
+      </div>
+      <p class="notice" id="leads-note"></p>
+      <p class="msg" id="leads-msg" role="status"></p>
+      <ol class="leads" id="leads-list"></ol>
+      <p class="empty" id="leads-empty" hidden>No contact form messages yet.</p>
+    </section>
+
+    <!-- Post list -->
+    <section id="view-posts" hidden aria-labelledby="h-posts">
+      <div class="bar">
+        <h1 id="h-posts">Blog posts</h1>
+        <a class="btn" href="#/new">New post</a>
+      </div>
+      <p class="msg" id="posts-msg" role="status"></p>
+      <div class="table-wrap">
+        <table class="posts">
+          <thead><tr><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="posts-body"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="posts-empty" hidden>No posts yet. <a href="#/new">Write the first one.</a></p>
+    </section>
+
+    <!-- Editor -->
+    <section id="view-edit" hidden aria-labelledby="h-edit">
+      <p class="back"><a href="#/posts"><span aria-hidden="true">&larr;</span> All posts</a></p>
+      <div class="bar">
+        <h1 id="h-edit">New post</h1>
+        <a class="view-link" id="view-link" href="#" target="_blank" rel="noopener" hidden>View on site <span aria-hidden="true">&nearr;</span></a>
+      </div>
+
+      <form class="editor" id="editor" novalidate>
+        <div class="editor-main">
+          <div class="field">
+            <label for="f-title">Title</label>
+            <input id="f-title" name="title" maxlength="200" required>
+          </div>
+
+          <div class="field">
+            <div class="body-head">
+              <label for="f-body" id="l-body">Content</label>
+              <div class="tabs" role="tablist" aria-label="Content view">
+                <button type="button" role="tab" id="tab-write" aria-selected="true" aria-controls="f-body">Write</button>
+                <button type="button" role="tab" id="tab-preview" aria-selected="false" aria-controls="preview">Preview</button>
+              </div>
+            </div>
+            <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting" aria-controls="f-body">
+              <button type="button" data-md="heading">Heading</button>
+              <button type="button" data-md="bold" aria-label="Bold"><b aria-hidden="true">B</b></button>
+              <button type="button" data-md="link">Link</button>
+              <button type="button" data-md="list">List</button>
+              <button type="button" data-md="image">Image</button>
+              <input type="file" id="body-file" accept="image/*" hidden>
+            </div>
+            <textarea id="f-body" name="body" rows="22" aria-describedby="body-hint"></textarea>
+            <div class="prose preview" id="preview" role="tabpanel" aria-labelledby="tab-preview" tabindex="0" hidden></div>
+            <p class="hint" id="body-hint">Written in Markdown. <code>## Heading</code>, <code>**bold**</code>, <code>[link](https://…)</code>, <code>- list item</code>.</p>
+          </div>
+        </div>
+
+        <div class="editor-side">
+          <fieldset class="field status">
+            <legend>Status</legend>
+            <label><input type="radio" name="status" value="draft" checked> Draft</label>
+            <label><input type="radio" name="status" value="published"> Published</label>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-slug">URL</label>
+            <div class="slug"><span>/blog/</span><input id="f-slug" name="slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" spellcheck="false" aria-describedby="slug-hint"></div>
+            <p class="hint" id="slug-hint">Lowercase letters, numbers and dashes. Changing it later breaks old links.</p>
+          </div>
+
+          <div class="field">
+            <label for="f-summary">Summary</label>
+            <textarea id="f-summary" name="summary" rows="4" maxlength="300" aria-describedby="summary-hint"></textarea>
+            <p class="hint" id="summary-hint">Shown on blog cards and in Google. <span id="summary-count">0</span>/300</p>
+          </div>
+
+          <div class="field">
+            <span class="label" id="l-cover">Cover image</span>
+            <div class="cover" id="cover-box">
+              <img id="cover-img" alt="" hidden>
+              <span class="cover-empty" id="cover-empty">No cover image</span>
+            </div>
+            <div class="cover-actions">
+              <label class="btn btn-quiet btn-small file-btn">Upload<input type="file" id="cover-file" accept="image/*" aria-describedby="l-cover"></label>
+              <button class="btn btn-quiet btn-small" type="button" id="cover-remove" hidden>Remove</button>
+            </div>
+            <label for="f-cover-alt" class="sub-label">Image description</label>
+            <input id="f-cover-alt" name="coverAlt" maxlength="200" aria-describedby="cover-alt-hint">
+            <p class="hint" id="cover-alt-hint">What the image shows, for Google Images and screen readers.</p>
+          </div>
+
+          <p class="msg" id="edit-msg" role="status"></p>
+          <div class="save-row">
+            <button class="btn" type="submit" id="save">Save</button>
+            <button class="btn btn-quiet danger" type="button" id="delete" hidden>Delete</button>
+          </div>
+          <p class="hint">Published changes show on the site within about a minute.</p>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="/js/admin-analytics.js?v={{v}}" defer></script>
+<script src="/js/admin.js?v={{v}}" defer></script>
+</body>
+</html>

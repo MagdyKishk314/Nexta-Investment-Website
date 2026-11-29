@@ -1,12 +1,19 @@
 import express from 'express';
 import helmet from 'helmet';
 import nodemailer from 'nodemailer';
-import { appendFile, mkdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { header, footer } from './lib/layout.js';
 import { servicesBySlug } from './lib/services.js';
 import { servicePage } from './lib/service-page.js';
+import { ASSET_VERSION } from './lib/page.js';
+import { handleBlog, handlePosts, handleImage, handleSitemap, handleFeed, handleRobots } from './lib/blog.js';
+import { adminHandler } from './lib/admin.js';
+import { handleCollect, CLARITY_ID, META_PIXEL_ID } from './lib/analytics.js';
+import { leadStore, cleanSid } from './lib/leads.js';
+import { credentialsAreSet } from './lib/auth.js';
+import { db, safeDbError } from './lib/db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -15,10 +22,14 @@ const DATA_DIR = path.join(__dirname, 'data');
 const VIEWS_DIR = path.join(__dirname, 'views');
 const SUBMISSIONS_FILE = path.join(DATA_DIR, 'contact-submissions.jsonl');
 const INDUSTRIES = new Set(['', 'Real estate', 'Contractors', 'B2B', 'B2C', 'Surveys', 'Other']);
-// Changes on every restart, so browsers fetch fresh CSS/JS after a deploy.
-const ASSET_VERSION = Date.now().toString(36);
 const PRICING = new Set(['', 'Pay per lead', 'Pay per hour']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const leads = leadStore(SUBMISSIONS_FILE);
+
+// Third-party analytics hosts, allowed only when their ids are set (see .env.example).
+const CLARITY_HOSTS = CLARITY_ID ? ['https://www.clarity.ms', 'https://*.clarity.ms', 'https://c.bing.com'] : [];
+const PIXEL_HOSTS = META_PIXEL_ID ? ['https://connect.facebook.net', 'https://www.facebook.com'] : [];
 
 const app = express();
 app.disable('x-powered-by');
@@ -31,7 +42,9 @@ app.use(
         'default-src': ["'self'"],
         'style-src': ["'self'", 'https://fonts.googleapis.com'],
         'font-src': ["'self'", 'https://fonts.gstatic.com'],
-        'img-src': ["'self'", 'data:'],
+        'script-src': ["'self'", ...CLARITY_HOSTS.slice(0, 2), ...PIXEL_HOSTS.slice(0, 1)],
+        'connect-src': ["'self'", ...CLARITY_HOSTS, ...PIXEL_HOSTS],
+        'img-src': ["'self'", 'data:', 'blob:', ...CLARITY_HOSTS, ...PIXEL_HOSTS],
         'media-src': ["'self'"],
         'form-action': ["'self'"],
         'upgrade-insecure-requests': process.env.NODE_ENV === 'production' ? [] : null,
@@ -99,6 +112,7 @@ app.post(
       industry: clean(body.industry, 50),
       pricing: clean(body.pricing, 50),
       message: clean(body.message, 5000),
+      page: clean(body._page, 200), // the page the form was sent from
     };
 
     const errors = {};
@@ -109,11 +123,11 @@ app.post(
     if (!PRICING.has(entry.pricing)) errors.pricing = 'Please choose a pricing option from the list.';
     if (Object.keys(errors).length) return res.status(400).json({ ok: false, errors });
 
-    const record = { ...entry, receivedAt: new Date().toISOString(), ip: req.ip };
+    // sid: the analytics visit id, so the admin can show where this lead came from.
+    const record = { ...entry, sid: cleanSid(body._sid), receivedAt: new Date().toISOString(), ip: req.ip };
 
     try {
-      await mkdir(DATA_DIR, { recursive: true });
-      await appendFile(SUBMISSIONS_FILE, JSON.stringify(record) + '\n', 'utf8');
+      await leads.save(record);
     } catch (err) {
       console.error('Failed to save contact submission:', err);
       return res.status(500).json({ ok: false, error: 'Could not save your message.' });
@@ -143,6 +157,23 @@ app.post(
   }
 );
 
+// ---- Analytics, blog and admin ----------------------------------------------
+// The tracker posts text/plain JSON (sendBeacon can't send application/json without a preflight).
+app.post('/api/collect', express.text({ type: () => true, limit: '32kb' }), handleCollect);
+app.get('/api/posts', handlePosts);
+app.all('/api/admin', express.json({ limit: '5mb' }), adminHandler({ leads }));
+app.get('/blog', handleBlog);
+app.get('/blog/feed.xml', handleFeed);
+app.get('/blog/:slug', handleBlog);
+app.get('/img/:id', handleImage);
+app.get('/sitemap.xml', handleSitemap);
+app.get('/robots.txt', handleRobots);
+app.get('/admin', async (_req, res, next) => {
+  try {
+    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).type('html').send(await renderView('admin.html', '/admin'));
+  } catch (err) { next(err); }
+});
+
 // ---- Pages -----------------------------------------------------------------
 // views/*.html hold each page's own content; <!-- @header --> and <!-- @footer -->
 // are filled from lib/layout.js, and {{v}} with the asset version.
@@ -166,6 +197,9 @@ app.get('/', async (_req, res, next) => {
 });
 app.get('/team', async (_req, res, next) => {
   try { sendHtml(res, await renderView('team.html', '/team')); } catch (err) { next(err); }
+});
+app.get('/privacy', async (_req, res, next) => {
+  try { sendHtml(res, await renderView('privacy.html', '/privacy')); } catch (err) { next(err); }
 });
 app.get('/services/:slug', (req, res, next) => {
   const service = servicesBySlug.get(req.params.slug);
@@ -201,5 +235,32 @@ app.use((err, _req, res, _next) => {
 
 app.listen(PORT, () => {
   console.log(`Nexta Investment site running at http://localhost:${PORT}`);
-  if (!mailer) console.log('SMTP not configured: contact submissions are saved to data/contact-submissions.jsonl only.');
+  if (!mailer) console.log('SMTP not configured: contact submissions are not emailed (see /admin > Leads).');
+  checkSetup();
 });
+
+// Prints whether the admin login and MongoDB are ready, so problems show up at startup.
+async function checkSetup() {
+  console.log(
+    credentialsAreSet()
+      ? 'Admin login: ready (/admin)'
+      : 'Admin login: not set up. Set ADMIN_USERNAME and ADMIN_PASSWORD (12+ characters) in .env'
+  );
+  if (!process.env.MONGODB_URI) {
+    console.log('MongoDB: not configured. Set MONGODB_URI in .env (the blog and analytics are off until then)');
+    return;
+  }
+  try {
+    const database = await db();
+    await database.command({ ping: 1 });
+    const published = await database.collection('posts').countDocuments({ status: 'published' });
+    console.log(`MongoDB: connected to "${database.databaseName}" (${published} published posts)`);
+  } catch (err) {
+    const reason = safeDbError(err);
+    console.log(`MongoDB: NOT connected. ${reason}`);
+    if (/auth/i.test(reason)) console.log('  Check MONGODB_USER and MONGODB_PASS.');
+    else if (/ENOTFOUND|querySrv|ECONNREFUSED|timed out|Server selection/i.test(reason)) {
+      console.log("  Check the cluster address in MONGODB_URI, and that this server's IP is allowed in Atlas > Network Access.");
+    }
+  }
+}

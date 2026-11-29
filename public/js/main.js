@@ -129,6 +129,60 @@
     });
   }
 
+  // Privacy page: change the cookie choice (window.nxConsent comes from track.js).
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-consent]');
+    if (!btn || !window.nxConsent) return;
+    window.nxConsent(btn.getAttribute('data-consent'));
+    var note = document.querySelector('.consent-change-status');
+    if (note) note.textContent = btn.getAttribute('data-consent') === 'granted' ? 'Analytics cookies are on. Thank you.' : 'Analytics cookies are off.';
+  });
+
+  // Homepage "From the blog" strip: stays hidden until there are published posts.
+  var strip = document.getElementById('blog-strip');
+  if (strip && window.fetch) {
+    fetch('/api/posts?limit=3', { headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.ok ? res.json() : { posts: [] }; })
+      .then(function (data) {
+        if (!data.posts || !data.posts.length) return;
+        var list = strip.querySelector('.post-grid');
+        data.posts.forEach(function (p) {
+          var li = document.createElement('li');
+          var card = document.createElement('article');
+          card.className = 'post-card';
+          var media = document.createElement('div');
+          media.className = 'post-media' + (p.cover ? '' : ' post-media-empty');
+          var img = document.createElement('img');
+          img.alt = '';
+          img.loading = 'lazy';
+          img.src = p.cover || '/assets/logo-mark.svg';
+          if (!p.cover) img.className = 'post-media-mark';
+          media.appendChild(img);
+          var text = document.createElement('div');
+          text.className = 'post-text';
+          var date = document.createElement('p');
+          date.className = 'post-date';
+          date.textContent = p.dateText;
+          var h = document.createElement('h3');
+          var a = document.createElement('a');
+          a.href = p.url;
+          a.textContent = p.title;
+          h.appendChild(a);
+          var sum = document.createElement('p');
+          sum.textContent = p.summary;
+          text.appendChild(date);
+          text.appendChild(h);
+          text.appendChild(sum);
+          card.appendChild(media);
+          card.appendChild(text);
+          li.appendChild(card);
+          list.appendChild(li);
+        });
+        strip.hidden = false;
+      })
+      .catch(function () {});
+  }
+
   // Contact form
   var form = document.getElementById('contact-form');
   if (!form) return;
@@ -179,6 +233,9 @@
     if (firstInvalid) { firstInvalid.focus(); return; }
 
     var data = new URLSearchParams(new FormData(form));
+    // Lets the admin's Leads view show where this visitor came from.
+    if (window.nxSession) data.set('_sid', window.nxSession);
+    data.set('_page', window.location.pathname);
 
     button.disabled = true;
     button.textContent = 'Sending…';
@@ -192,6 +249,8 @@
         });
       })
       .then(function () {
+        if (window.nxTrack) window.nxTrack('lead');
+        if (window.fbq) window.fbq('track', 'Lead');
         form.reset();
         status.className = 'form-status ok';
         status.textContent = 'Thanks. We received your message and will get back to you about your campaign.';
