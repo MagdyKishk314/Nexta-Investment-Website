@@ -25,6 +25,15 @@ Copy `.env.example` to `.env`. Everything is optional:
 - `ADMIN_USERNAME`, `ADMIN_PASSWORD` (12+ characters): the login for `/admin`.
 - `MONGODB_URI` (plus `MONGODB_USER`, `MONGODB_PASS`, optional `MONGODB_DB`, default `nexta`): the database for the blog, its images, analytics and leads. Without it the site runs normally, but the blog and analytics are off and leads are only in `data/`.
 - `SITE_URL`: the public address, used in canonical links, the sitemap and the RSS feed (default `https://nextainvestment.com`).
+- `REDIRECT_HOSTS`: extra domains that should send visitors to `SITE_URL` with a permanent redirect, comma-separated (e.g. a misspelled `nextainvestments.com`). `www.` is always redirected.
+- `SAME_AS`: the company's official profiles (LinkedIn, Clutch, Google Business Profile...), comma-separated `https://` links, added to the Organization structured data.
+
+### SEO and AI readability
+
+- Every page has a canonical link, social card tags (image: `public/assets/og-image.png`) and structured data: Organization and WebSite on the homepage (with the alternate names *Nexta Investments* and *Nexta*), Service, FAQPage and BreadcrumbList on service pages.
+- `/real-estate-lead-generation` is the overview page for the Real Estate category (`lib/hub-page.js`), targeting "real estate lead generation".
+- `/llms.txt` and `/llms-full.txt` give AI assistants a plain-text summary of the whole site, built from `lib/services.js` and the homepage FAQ.
+- `/robots.txt` welcomes search and AI crawlers by name and keeps them out of `/admin` and `/api/`.
 - `CLARITY_ID`, `META_PIXEL_ID`: optional Microsoft Clarity and Meta Pixel. They are off until set, and wait for cookie consent where it is required.
 
 ## Admin panel, analytics and blog

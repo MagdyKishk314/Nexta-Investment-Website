@@ -4,11 +4,14 @@ import nodemailer from 'nodemailer';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import compression from 'compression';
 import { header, footer } from './lib/layout.js';
 import { servicesBySlug } from './lib/services.js';
 import { servicePage } from './lib/service-page.js';
-import { ASSET_VERSION } from './lib/page.js';
-import { handleBlog, handlePosts, handleImage, handleSitemap, handleFeed, handleRobots } from './lib/blog.js';
+import { ASSET_VERSION, SITE, ORG, WEBSITE, seoTags, jsonLdTags } from './lib/page.js';
+import { hubForPath, hubPaths } from './lib/hub-page.js';
+import { handleLlms, handleLlmsFull, handleRobots } from './lib/llms.js';
+import { handleBlog, handlePosts, handleImage, handleSitemap, handleFeed } from './lib/blog.js';
 import { adminHandler } from './lib/admin.js';
 import { handleCollect, CLARITY_ID, META_PIXEL_ID } from './lib/analytics.js';
 import { leadStore, cleanSid } from './lib/leads.js';
@@ -34,6 +37,19 @@ const PIXEL_HOSTS = META_PIXEL_ID ? ['https://connect.facebook.net', 'https://ww
 const app = express();
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
+
+// One address per page: www and any extra domains (e.g. a misspelled nextainvestments.com, listed in
+// REDIRECT_HOSTS) send visitors and search engines to the canonical site with a permanent redirect.
+const CANONICAL_HOST = new URL(SITE).host;
+const REDIRECT_HOSTS = new Set(
+  [`www.${CANONICAL_HOST}`, ...(process.env.REDIRECT_HOSTS || '').split(',')].map((h) => h.trim().toLowerCase()).filter(Boolean)
+);
+REDIRECT_HOSTS.delete(CANONICAL_HOST);
+app.use((req, res, next) => {
+  if (REDIRECT_HOSTS.has((req.hostname || '').toLowerCase())) return res.redirect(301, SITE + req.originalUrl);
+  next();
+});
+app.use(compression());
 
 app.use(
   helmet({
@@ -168,6 +184,8 @@ app.get('/blog/:slug', handleBlog);
 app.get('/img/:id', handleImage);
 app.get('/sitemap.xml', handleSitemap);
 app.get('/robots.txt', handleRobots);
+app.get('/llms.txt', handleLlms);
+app.get('/llms-full.txt', handleLlmsFull);
 app.get('/admin', async (_req, res, next) => {
   try {
     res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).type('html').send(await renderView('admin.html', '/admin'));
@@ -185,6 +203,8 @@ async function renderView(file, currentPath) {
   const html = src
     .replace('<!-- @header -->', () => header(currentPath))
     .replace('<!-- @footer -->', () => footer())
+    .replace('<!-- @seo -->', () => seoTags(currentPath))
+    .replace('<!-- @org-ld -->', () => jsonLdTags([{ '@context': 'https://schema.org', ...ORG }, { '@context': 'https://schema.org', ...WEBSITE }]))
     .replaceAll('{{v}}', ASSET_VERSION);
   if (IS_PROD) pageCache.set(key, html);
   return html;
@@ -200,6 +220,15 @@ app.get('/team', async (_req, res, next) => {
 });
 app.get('/privacy', async (_req, res, next) => {
   try { sendHtml(res, await renderView('privacy.html', '/privacy')); } catch (err) { next(err); }
+});
+app.get(hubPaths, (req, res) => {
+  const key = `hub|${req.path}`;
+  let html = IS_PROD && pageCache.get(key);
+  if (!html) {
+    html = hubForPath(req.path);
+    if (IS_PROD) pageCache.set(key, html);
+  }
+  sendHtml(res, html);
 });
 app.get('/services/:slug', (req, res, next) => {
   const service = servicesBySlug.get(req.params.slug);

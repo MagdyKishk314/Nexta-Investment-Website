@@ -667,3 +667,7 @@ button.btn { font-family: inherit; cursor: pointer; }
 @media (min-width: 700px) {
   .consent { left: 24px; right: auto; bottom: 24px; }
 }
+
+/* Footer category headings that link to an overview page */
+a.footer-svc-cat { color: var(--white); text-decoration: none; }
+a.footer-svc-cat:hover { text-decoration: underline; }
